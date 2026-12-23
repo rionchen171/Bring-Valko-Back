@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bring Valko Back｜敖尹直播聲援一鍵複製</title>
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --card-bg: #1e293b;
+      --card-hover: #273549;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #818cf8;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px 16px 60px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #7dd3fc, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* 戰前提醒框 */
+    .notice-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .notice-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .notice-box ul {
+      padding-left: 18px;
+      color: #cbd5e1;
+    }
+
+    .notice-box li {
+      margin-bottom: 4px;
+    }
+
+    /* 核心隨機複製按鈕 */
+    .random-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-random {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-random:active {
+      transform: scale(0.98);
+    }
+
+    .random-hint {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 10px;
+    }
+
+    /* 標籤切換 */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      border-color: var(--primary);
+    }
+
+    /* 文案卡片列表 */
+    .phrase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .phrase-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phrase-card:hover {
+      background: var(--card-hover);
+      border-color: var(--primary);
+    }
+
+    .phrase-text {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .copy-badge {
+      flex-shrink: 0;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* 複製成功提示 Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--success);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Bring Valko Back｜敖尹聲援站</h1>
+      <p class="subtitle">點擊下方按鈕即可一鍵複製，前往直播間貼上發聲</p>
+    </header>
+
+    <div class="notice-box">
+      <div class="notice-title">🛡️ 理性聲援與防吞留言提醒</div>
+      <ul>
+        <li>建議使用「隨機複製」，避免短時間重複相同字句被系統判定洗版。</li>
+        <li>請保持理性禮貌，專注於期待敖尹的後續開發與上線排程。</li>
+        <li>切勿提及其他角色或與他人爭執，保護好自己的帳號安全。</li>
+      </ul>
+    </div>
+
+    <div class="random-section">
+      <button class="btn-random" onclick="copyRandomPhrase()">
+        🎲 隨機複製一條聲援文案（防洗版）
+      </button>
+      <p class="random-hint">每次點擊自動隨機挑選不同句式並微調符號，降低被系統過濾機率</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterPhrases('all', this)">全部文案</button>
+      <button class="tab-btn" onclick="filterPhrases('rational', this)">理性訴求</button>
+      <button class="tab-btn" onclick="filterPhrases('warm', this)">溫和期盼</button>
+      <button class="tab-btn" onclick="filterPhrases('short', this)">簡短快刷</button>
+    </div>
+
+    <div class="phrase-list" id="phraseList"></div>
+  </div>
+
+  <div class="toast" id="toast">✅ 已複製！快去直播聊天室貼上</div>
+
+  <script>
+    const phrases = [
+      // 理性訴求
+      { category: "rational", text: "請官方正視玩家訴求，恢復敖尹的後續開發與實裝排程，我們一直在等他。" },
+      { category: "rational", text: "從最初的宣傳到現在，我們對敖尹的期待從未減少，請給喜歡他的玩家一個明確的上線計畫。" },
+      { category: "rational", text: "希望官方重視每一位角色的價值，請重新啟動敖尹的開發進度，讓大家能早日在遊戲中與他相見。" },
+      { category: "rational", text: "玩家的心意不該被辜負，請官方正面回應敖尹的後續安排，期待他正式實裝的那一天。" },
+      { category: "rational", text: "我們理性發聲、耐心等待，只希望官方能恢復敖尹的後續企劃，Bring Valko Back！" },
+
+      // 溫和期盼
+      { category: "warm", text: "一直很喜歡敖尹的設定與故事，真心期盼未來能在遊戲裡正式與他相遇。" },
+      { category: "warm", text: "這段時間每天都在期待敖尹的消息，希望官方能聽見大家的心聲，讓他早日歸來。" },
+      { category: "warm", text: "無論等多久，我們都希望能看到完整的敖尹，請不要放棄他的後續開發。" },
+      { category: "warm", text: "帶著滿滿的期待來到直播間，只希望能聽到關於敖尹的好消息，我們一直在等。" },
+      { category: "warm", text: "每一個用心塑造的角色都值得被看見，期待敖尹早日正式登場！" },
+
+      // 簡短快刷
+      { category: "short", text: "Bring Valko Back！期待敖尹正式實裝！" },
+      { category: "short", text: "請恢復敖尹後續開發計畫，我們一直在等他！" },
+      { category: "short", text: "期待敖尹早日上線，請官方正面回應玩家期待！" },
+      { category: "short", text: "Bring Valko Back！不要放棄敖尹的企劃！" },
+      { category: "short", text: "真心期待敖尹歸來，希望早日在遊戲中相見！" }
+    ];
+
+    const emojis = ["✨", "💙", "🌟", "🔹", "💫", "🌊", "❄️"];
+    let currentFilter = "all";
+
+    function renderPhrases() {
+      const listEl = document.getElementById("phraseList");
+      listEl.innerHTML = "";
+
+      const filtered = currentFilter === "all"
+        ? phrases
+        : phrases.filter(p => p.category === currentFilter);
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "phrase-card";
+        card.onclick = () => copyText(item.text);
+
+        const textSpan = document.createElement("div");
+        textSpan.className = "phrase-text";
+        textSpan.textContent = item.text;
+
+        const badge = document.createElement("div");
+        badge.className = "copy-badge";
+        badge.textContent = "複製";
+
+        card.appendChild(textSpan);
+        card.appendChild(badge);
+        listEl.appendChild(card);
+      });
+    }
+
+    function filterPhrases(category, btnEl) {
+      currentFilter = category;
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderPhrases();
+    }
+
+    function copyRandomPhrase() {
+      const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)].text;
+      const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+      const finalOutput = `${randomEmoji} ${randomPhrase}`;
+      copyText(finalOutput);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast();
+        }).catch(() => {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand("copy");
+        showToast();
+      } catch (err) {
+        alert("請長按文字手動複製：\n" + text);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    let toastTimer;
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    renderPhrases();
+  </script>
+</body>
+</html>
