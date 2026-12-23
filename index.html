@@ -359,7 +359,7 @@ listEl.innerHTML = "";
 const filtered = currentFilter === "all"
 ? phrases
 : phrases.filter(p => p.category === currentFilter);
-countEl.textContent = 目前顯示 ${filtered.length} 條文案（點擊任一卡片即可複製）;
+countEl.textContent = `目前顯示 ${filtered.length} 條文案（點擊任一卡片即可複製）`;
 filtered.forEach(item => {
 const card = document.createElement("div");
 card.className = "phrase-card";
@@ -382,15 +382,9 @@ btnEl.classList.add("active");
 renderPhrases();
 }
 function copyRandomPhrase() {
-const supportPool = phrases.filter(p => p.category !== "quotes");
-const pool = supportPool.length > 0 ? supportPool : phrases;
-const randomItem = pool[Math.floor(Math.random() * pool.length)];
-let finalOutput = randomItem.text;
-if (randomItem.category !== "symbol" && !finalOutput.startsWith("🏮")) {
-const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
-finalOutput = ${randomEmoji} ${finalOutput};
-}
-copyText(finalOutput);
+  const pool = phrases.filter(p => p.category !== "quotes");
+  const randomItem = pool[Math.floor(Math.random() * pool.length)];
+  copyText(randomItem.text);
 }
 function copyText(text) {
 if (navigator.clipboard && window.isSecureContext) {
@@ -429,3 +423,6 @@ toast.classList.remove("show");
 }, 2200);
 }
 renderPhrases();
+</script>
+</body>
+</html>
